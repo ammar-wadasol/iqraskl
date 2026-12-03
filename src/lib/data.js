@@ -5,6 +5,7 @@ import { getToday } from "./dates";
 import { groupRecords, monthIndex, monthKey, monthStatus, summarizeStudent } from "./ledger";
 import { Student } from "./models/Student";
 import { FeeRecord } from "./models/FeeRecord";
+import "./models/Product";
 import { ProductSale } from "./models/ProductSale";
 
 export const PAGE_SIZE = 30;
@@ -383,21 +384,42 @@ export async function getStudentDetail(id) {
       createdAt: r.createdAt,
     }));
 
-  const payments = records
-    .flatMap((r) =>
-      r.payments.map((p) => ({
-        id: String(p._id),
-        recordId: String(r._id),
-        type: r.type,
-        description: r.description,
-        year: r.year,
-        month: r.month,
-        amount: p.amount,
-        paidOn: p.paidOn,
-        note: p.note,
-      })),
-    )
-    .sort((a, b) => b.paidOn - a.paidOn);
+  const feePayments = records.flatMap((r) =>
+    r.payments.map((p) => ({
+      id: String(p._id),
+      recordId: String(r._id),
+      type: r.type,
+      description: r.description,
+      year: r.year,
+      month: r.month,
+      amount: p.amount,
+      paidOn: p.paidOn,
+      note: p.note,
+      undoable: true,
+    })),
+  );
+
+  const productSales = await ProductSale.find({ student: id, amountPaid: { $gt: 0 } })
+    .populate("product", "name")
+    .lean();
+  const productPayments = productSales.map((s) => {
+    const productName = s.product?.name || "Product";
+    const qtyLabel = s.quantity > 1 ? ` × ${s.quantity}` : "";
+    return {
+      id: `sale-${s._id}`,
+      recordId: null,
+      type: "product",
+      description: `${productName}${qtyLabel}`,
+      year: null,
+      month: null,
+      amount: s.amountPaid,
+      paidOn: s.soldOn,
+      note: s.note || "",
+      undoable: false,
+    };
+  });
+
+  const payments = [...feePayments, ...productPayments].sort((a, b) => b.paidOn - a.paidOn);
 
   const monthsFor = (year) => {
     const monthly = group?.monthly ?? new Map();
@@ -442,15 +464,15 @@ export async function getStudentDetail(id) {
   };
 }
 
-/** All students in a class (for printable class list). Status filter still applies. */
+/** Students for printable lists. Pass className for one class, or omit for the whole school. */
 export async function listStudentsByClass(className, status = "active") {
-  if (!className) return [];
   await connectDB();
-  const query = { className };
+  const query = {};
+  if (className) query.className = className;
   if (status !== "all") query.status = status;
   const students = await Student.find(query)
     .collation(STUDENT_COLLATION)
-    .sort(STUDENT_SORT)
+    .sort(className ? STUDENT_SORT : { className: 1, ...STUDENT_SORT })
     .lean();
   return students.map(toPlainStudent);
 }

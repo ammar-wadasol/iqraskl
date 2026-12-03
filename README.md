@@ -20,6 +20,7 @@ Fee records for the school admin office. Next.js (JavaScript only) + MongoDB Atl
 - `/students` – all students with paid / remaining totals, filters (name, student ID, father name, status) and pagination. Add a student from here.
 - `/students/[id]` – one student: edit details, record payments, add other fees (books, uniform, stationery…), payment history.
 - `/fees` – yearly calendar of monthly fees for every student. Click a month to record a payment for it.
+- `/expenses` – school expenses (salary, rent, utilities, etc.) with monthly/yearly totals.
 
 ## How fees are calculated
 

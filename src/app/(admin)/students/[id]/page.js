@@ -42,6 +42,7 @@ export default function StudentPage({ params, searchParams }) {
 
 function paymentLabel(p) {
   if (p.type === "monthly") return `Monthly fee · ${monthLabel(p.year, p.month)}`;
+  if (p.type === "product") return p.description || "Product";
   return p.description || (p.type === "admission" ? "Admission fee" : "Other fee");
 }
 
@@ -323,19 +324,30 @@ async function StudentDetail({ params, searchParams }) {
                       <td className="text-slate-500">{p.note}</td>
                       <td className="text-right font-medium">{formatMoney(p.amount)}</td>
                       <td className="text-right">
-                        <form action={deletePayment}>
-                          <input type="hidden" name="recordId" value={p.recordId} />
-                          <input type="hidden" name="paymentId" value={p.id} />
-                          <ConfirmButton
-                            message={`Undo payment of ${formatMoney(p.amount)} for ${paymentLabel(p)}? The fee will show as unpaid/partial again.`}
-                          >
-                            Undo
-                          </ConfirmButton>
-                        </form>
+                        {p.undoable !== false && p.recordId ? (
+                          <form action={deletePayment}>
+                            <input type="hidden" name="recordId" value={p.recordId} />
+                            <input type="hidden" name="paymentId" value={p.id} />
+                            <ConfirmButton
+                              message={`Undo payment of ${formatMoney(p.amount)} for ${paymentLabel(p)}? The fee will show as unpaid/partial again.`}
+                            >
+                              Undo
+                            </ConfirmButton>
+                          </form>
+                        ) : null}
                       </td>
                     </tr>
                   ))}
                 </tbody>
+                <tfoot>
+                  <tr className="border-t border-slate-200 font-semibold">
+                    <td colSpan={3}>Total</td>
+                    <td className="text-right">
+                      {formatMoney(payments.reduce((sum, p) => sum + p.amount, 0))}
+                    </td>
+                    <td />
+                  </tr>
+                </tfoot>
               </table>
             </div>
           )}

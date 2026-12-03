@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import Loading from "@/components/Loading";
 import { getDashboardStats } from "@/lib/data";
+import { getExpenseTotals } from "@/lib/expenses";
 import { MONTHS, formatMoney, formatMoneyCompact, monthLabel } from "@/lib/format";
 import { requireAdmin } from "@/lib/session";
 
@@ -89,7 +90,10 @@ function UnpaidTable({ stats, today, showAll = false }) {
 
 async function Dashboard() {
   const session = await requireAdmin();
-  const stats = await getDashboardStats();
+  const [stats, expenseTotals] = await Promise.all([
+    getDashboardStats(),
+    getExpenseTotals(),
+  ]);
   const { today } = stats;
   const isUser = session.role === "user";
 
@@ -107,7 +111,7 @@ async function Dashboard() {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Active students" value={stats.activeCount} />
         <StatCard label="Total fees collected" value={formatMoney(stats.totalCollected)} tone="green" />
         <StatCard
@@ -126,6 +130,12 @@ async function Dashboard() {
           value={stats.unpaidThisMonthCount}
           hint={`Active students unpaid for ${monthLabel(today.year, today.month)} · ${stats.behindTwoOrMore} behind 2+ months`}
           tone="amber"
+        />
+        <StatCard
+          label={`Expenses · ${monthLabel(today.year, today.month)}`}
+          value={formatMoney(expenseTotals.thisMonth)}
+          hint={`Year ${today.year}: ${formatMoney(expenseTotals.thisYear)}`}
+          tone="red"
         />
       </div>
 

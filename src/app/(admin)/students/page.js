@@ -40,6 +40,9 @@ export default function StudentsPage({ searchParams }) {
           <Suspense fallback={null}>
             <DefaultersToggle searchParams={searchParams} />
           </Suspense>
+          <Suspense fallback={null}>
+            <PrintAllStudentsButton searchParams={searchParams} />
+          </Suspense>
           <Link href="/students/new" className="btn btn-primary">
             <UserPlus className="size-4" aria-hidden="true" />
             Add student
@@ -50,6 +53,17 @@ export default function StudentsPage({ searchParams }) {
         <StudentsList searchParams={searchParams} />
       </Suspense>
     </>
+  );
+}
+
+async function PrintAllStudentsButton({ searchParams }) {
+  const filters = parseFilters(await searchParams);
+  const href = `/students/class-list/pdf?status=${encodeURIComponent(filters.status)}`;
+  return (
+    <a href={href} className="btn" title="Print a list of all school students">
+      <Printer className="size-4" aria-hidden="true" />
+      Print all students
+    </a>
   );
 }
 

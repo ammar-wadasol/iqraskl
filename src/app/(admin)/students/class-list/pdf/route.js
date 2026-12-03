@@ -15,14 +15,11 @@ export async function GET(request) {
     ? searchParams.get("status")
     : "active";
 
-  if (!className) {
-    return new Response("Select a class to print.", { status: 400 });
-  }
-
   const data = await getClassListData(className, status);
   const bytes = await buildClassListPdf(data);
-  const safeClass = className.replace(/[^a-zA-Z0-9_-]+/g, "-");
-  const filename = `class-${safeClass}-${data.today.iso}.pdf`;
+  const filename = className
+    ? `class-${className.replace(/[^a-zA-Z0-9_-]+/g, "-")}-${data.today.iso}.pdf`
+    : `all-students-${data.today.iso}.pdf`;
 
   return new Response(Buffer.from(bytes), {
     status: 200,
