@@ -62,10 +62,10 @@ async function FeesCalendar({ searchParams }) {
                   {m}
                 </th>
               ))}
-              <th className="sticky right-16 z-20 w-16 max-w-16 bg-slate-50 !px-1 text-right text-[10px] tracking-normal">
+              <th className="w-16 max-w-16 bg-slate-50 !px-1 text-right text-[10px] tracking-normal">
                 Paid {year}
               </th>
-              <th className="sticky right-0 z-20 w-16 max-w-16 bg-slate-50 !px-1 text-right text-[10px] tracking-normal">
+              <th className="w-16 max-w-16 bg-slate-50 !px-1 text-right text-[10px] tracking-normal">
                 Pending {year}
               </th>
             </tr>
@@ -89,9 +89,8 @@ async function FeesCalendar({ searchParams }) {
                   >
                     {s.name}
                   </Link>
-                  <p className="truncate text-xs text-slate-500">
-                    <span className="font-mono">{s.studentId}</span> · {s.fatherName}
-                  </p>
+                  <p className="truncate text-xs text-slate-500">{s.fatherName}</p>
+                  <p className="font-mono text-[10px] text-slate-400">{s.studentId}</p>
                 </td>
                 {s.months.map((m, i) => (
                   <td
@@ -110,13 +109,13 @@ async function FeesCalendar({ searchParams }) {
                   </td>
                 ))}
                 <td
-                  className="sticky right-16 z-10 w-16 max-w-16 bg-white !px-1 text-right text-[11px] whitespace-nowrap text-emerald-700"
+                  className="w-16 max-w-16 !px-1 text-right text-[11px] whitespace-nowrap text-emerald-700"
                   title={formatMoney(s.yearPaid)}
                 >
                   {formatMoneyCompact(s.yearPaid)}
                 </td>
                 <td
-                  className="sticky right-0 z-10 w-16 max-w-16 bg-white !px-1 text-right text-[11px] whitespace-nowrap text-red-700"
+                  className="w-16 max-w-16 !px-1 text-right text-[11px] whitespace-nowrap text-red-700"
                   title={formatMoney(s.yearPending)}
                 >
                   {formatMoneyCompact(s.yearPending)}

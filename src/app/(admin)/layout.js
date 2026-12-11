@@ -1,7 +1,8 @@
 import { Suspense } from "react";
-import { LogOut } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import NavLinks from "@/components/NavLinks";
-import { logout } from "@/app/actions/auth";
+import AccountMenu from "@/components/AccountMenu";
 import { getSession } from "@/lib/session";
 
 // Admin routes read cookies/DB at request time — allow blocking (Cache Components).
@@ -11,22 +12,23 @@ export default function AdminLayout({ children }) {
   return (
     <>
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-6">
-            <span className="whitespace-nowrap font-semibold text-emerald-800">Iqra School Office</span>
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:gap-4">
+          <Link href="/" className="shrink-0" title="Iqra School Office">
+            <Image
+              src="/school-logo.png"
+              alt="Iqra"
+              width={40}
+              height={40}
+              className="size-9 object-contain sm:size-10"
+              priority
+            />
+          </Link>
+          <div className="min-w-0 flex-1">
             <NavLinks />
           </div>
-          <div className="flex items-center gap-2">
-            <Suspense fallback={<span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-400">…</span>}>
-              <SessionBadge />
-            </Suspense>
-            <form action={logout}>
-              <button type="submit" className="btn">
-                <LogOut className="size-4" aria-hidden="true" />
-                Sign out
-              </button>
-            </form>
-          </div>
+          <Suspense fallback={<div className="size-9 shrink-0 rounded-md bg-slate-100" aria-hidden="true" />}>
+            <AccountMenuSlot />
+          </Suspense>
         </div>
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6">{children}</main>
@@ -34,12 +36,8 @@ export default function AdminLayout({ children }) {
   );
 }
 
-async function SessionBadge() {
+async function AccountMenuSlot() {
   const session = await getSession();
   const roleLabel = session?.role === "user" ? "User" : "Admin";
-  return (
-    <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
-      {roleLabel}
-    </span>
-  );
+  return <AccountMenu roleLabel={roleLabel} />;
 }

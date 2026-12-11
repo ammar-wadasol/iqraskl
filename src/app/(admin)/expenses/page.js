@@ -50,61 +50,69 @@ async function ExpensesList({ searchParams }) {
 
   return (
     <>
-      <Form
-        key={resetKey}
-        action="/expenses"
-        className="card grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"
-      >
-        <div className="lg:col-span-2">
-          <label htmlFor="ex-q" className="label">Search</label>
-          <input
-            id="ex-q"
-            name="q"
-            defaultValue={filters.q}
-            className="input"
-            placeholder="Title or note"
-          />
-        </div>
-        <div>
-          <label htmlFor="ex-cat" className="label">Category</label>
-          <select id="ex-cat" name="category" defaultValue={filters.category} className="input">
-            <option value="">All</option>
-            {EXPENSE_CATEGORIES.map((value) => (
-              <option key={value} value={value}>
-                {EXPENSE_CATEGORY_LABELS[value]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="ex-year" className="label">Year</label>
-          <select id="ex-year" name="year" defaultValue={String(filters.year)} className="input">
-            {yearOptions.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="ex-month" className="label">Month</label>
-          <select id="ex-month" name="month" defaultValue={filters.month || ""} className="input">
-            <option value="">All months</option>
-            {MONTHS.map((label, i) => (
-              <option key={label} value={i + 1}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
+      <Form key={resetKey} action="/expenses" className="card space-y-2 sm:space-y-3">
         <div className="flex items-end gap-2">
-          <button type="submit" className="btn btn-primary flex-1">
+          <div className="min-w-0 flex-1">
+            <label htmlFor="ex-q" className="label">Search</label>
+            <input
+              id="ex-q"
+              name="q"
+              defaultValue={filters.q}
+              className="input"
+              placeholder="Title or note"
+            />
+          </div>
+          <button
+            type="submit"
+            className="btn btn-primary inline-flex size-10 shrink-0 items-center justify-center gap-1.5 p-0 sm:h-10 sm:w-auto sm:px-3"
+            aria-label="Search"
+            title="Search"
+          >
             <Search className="size-4" aria-hidden="true" />
-            Search
+            <span className="hidden sm:inline">Search</span>
           </button>
-          <Link href="/expenses" className="btn" aria-label="Clear filters" title="Clear filters">
+          <Link
+            href="/expenses"
+            className="btn inline-flex size-10 shrink-0 items-center justify-center p-0"
+            aria-label="Clear filters"
+            title="Clear filters"
+          >
             <X className="size-4" aria-hidden="true" />
           </Link>
+        </div>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="min-w-0">
+            <label htmlFor="ex-cat" className="label">Category</label>
+            <select id="ex-cat" name="category" defaultValue={filters.category} className="input">
+              <option value="">All</option>
+              {EXPENSE_CATEGORIES.map((value) => (
+                <option key={value} value={value}>
+                  {EXPENSE_CATEGORY_LABELS[value]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="min-w-0">
+            <label htmlFor="ex-year" className="label">Year</label>
+            <select id="ex-year" name="year" defaultValue={String(filters.year)} className="input">
+              {yearOptions.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="min-w-0">
+            <label htmlFor="ex-month" className="label">Month</label>
+            <select id="ex-month" name="month" defaultValue={filters.month || ""} className="input">
+              <option value="">All months</option>
+              {MONTHS.map((label, i) => (
+                <option key={label} value={i + 1}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </Form>
 
@@ -143,18 +151,16 @@ async function ExpensesList({ searchParams }) {
             {expenses.map((e) => (
               <tr key={e.id} className="hover:bg-slate-50">
                 <td className="whitespace-nowrap">{formatDate(e.spentOn)}</td>
-                <td>
-                  <p className="font-medium text-slate-900">{e.title}</p>
-                  {e.note ? <p className="text-xs text-slate-500">{e.note}</p> : null}
-                </td>
+                <td className="font-medium text-slate-900">{e.title}</td>
                 <td>{e.categoryLabel}</td>
                 <td className="text-right font-medium text-red-700">{formatMoney(e.amount)}</td>
                 <td className="text-right">
                   <form action={deleteExpense}>
                     <input type="hidden" name="expenseId" value={e.id} />
-                    <ConfirmButton message={`Delete expense “${e.title}”?`}>
-                      Delete
-                    </ConfirmButton>
+                    <ConfirmButton
+                      message={`Delete expense “${e.title}”?`}
+                      aria-label="Delete"
+                    />
                   </form>
                 </td>
               </tr>
