@@ -47,7 +47,7 @@ function drawVLine(page, x, y1, y2, thickness = 0.6) {
 
 async function drawCertificatePage(pdf, fonts, data) {
   const { exam, row, classSize } = data;
-  const { width, height, margin } = PDF_PAGE;
+  const { width, height } = PDF_PAGE;
   const page = pdf.addPage([width, height]);
   const { font, fontBold } = fonts;
 
@@ -55,8 +55,10 @@ async function drawCertificatePage(pdf, fonts, data) {
   drawBox(page, outer, outer, width - outer * 2, height - outer * 2, 1.4);
   drawBox(page, outer + 4, outer + 4, width - (outer + 4) * 2, height - (outer + 4) * 2, 0.6);
 
-  const contentLeft = margin + 14;
-  const contentRight = width - margin - 14;
+  // Extra horizontal inset so content sits clear of the double border.
+  const sidePad = 36;
+  const contentLeft = outer + sidePad;
+  const contentRight = width - outer - sidePad;
   const contentWidth = contentRight - contentLeft;
   let y = height - outer - 28;
 

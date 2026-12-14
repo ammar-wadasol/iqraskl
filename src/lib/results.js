@@ -49,9 +49,10 @@ function assignPositions(rows) {
     return a.student.name.localeCompare(b.student.name);
   });
 
+  // Dense ranking: ties share a place, next distinct score is +1 (1,1,1 → 2), not skipped (→ 4).
   let lastPercent = null;
   let lastPosition = 0;
-  ranked.forEach((row, index) => {
+  ranked.forEach((row) => {
     if (!row.summary.hasAny) {
       row.position = null;
       return;
@@ -60,7 +61,7 @@ function assignPositions(rows) {
     if (percent === lastPercent) {
       row.position = lastPosition;
     } else {
-      row.position = index + 1;
+      row.position = lastPosition + 1;
       lastPosition = row.position;
       lastPercent = percent;
     }
