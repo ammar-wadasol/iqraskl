@@ -3,11 +3,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Package, Receipt, Users } from "lucide-react";
+import { CalendarDays, ClipboardList, Package, Receipt, Users } from "lucide-react";
 
 const LINKS = [
   { href: "/students", label: "Students", Icon: Users },
   { href: "/fees", label: "Fees calendar", Icon: CalendarDays },
+  { href: "/results", label: "Results", Icon: ClipboardList },
   { href: "/products", label: "Products", Icon: Package },
   { href: "/expenses", label: "Expenses", Icon: Receipt },
 ];
